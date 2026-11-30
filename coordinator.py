@@ -310,12 +310,10 @@ def run_definition():
                             break
                         time.sleep(0.5)
             
-            # reset SCHEDULE to now for next task if not set by task already
-            if blocking:
-                if SCHEDULE and SCHEDULE.tzinfo:
-                    set_def_schedule(datetime.datetime.now(SCHEDULE.tzinfo))
-                else:
-                    set_def_schedule(datetime.datetime.now())
+            if SCHEDULE and SCHEDULE.tzinfo:
+                set_def_schedule(datetime.datetime.now(SCHEDULE.tzinfo))
+            else:
+                set_def_schedule(datetime.datetime.now())
 
             print(f"> Task {task['id']} finished")
     
@@ -552,7 +550,7 @@ def main():
                 interpreter = parts[2]
                 script_path = parts[3]
                 try: 
-                    send_inline_script(targets=targets,interpreter=interpreter,script=script_path)
+                    send_inline_script(targets=targets, interpreter=interpreter, script_path=script_path)
                 except Exception as e:
                     print(f"> Fails to send script: {e}")
             elif user_input.lower().startswith("start_attack"):
@@ -562,7 +560,7 @@ def main():
                 script_path = parts[3]
                 args = parts[4:]
                 try: 
-                    start_attack(targets=targets,interpreter=interpreter,script_path=None,args=args)
+                    start_attack(targets=targets, interpreter=interpreter, script=script_path)
                 except Exception as e:
                     print(f"> Fails to send script: {e}")
             elif user_input.lower().startswith("execute_local"):
@@ -599,4 +597,3 @@ if __name__ =="__main__":
     t_listener = threading.Thread(target=lcm_listener, daemon=True)
     t_listener.start()
     main()
-

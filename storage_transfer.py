@@ -1,10 +1,11 @@
+import os
 from pathlib import Path
 from helper_functions import report_event, request_ntp , get_lc, transfer_file,publish_task_status
 from exlcm.store_cmd_t import store_cmd_t
 
-HOSTNAME = "nas_ip"
-USERNAME = "nas_user"
-PASSWORD = "nas_password"
+HOSTNAME = os.environ.get("NAS_HOSTNAME")
+USERNAME = os.environ.get("NAS_USERNAME")
+PASSWORD = os.environ.get("NAS_PASSWORD")
 
 LOCAL_PATH = "dataset/"
 REMOTE_PATH = "/volume1/IE_Persistence/IT_Sec/attack-framework/"
@@ -23,7 +24,12 @@ def on_cmd(channel,data):
         
         if msg.command == "transfer_file":
             report_event("Storage Transfer", "INFO", f"transfer_file command received: {channel}", lc, dest_channel="COORDINATOR_LOG")
-            
+
+            if not all([HOSTNAME, USERNAME, PASSWORD]):
+                report_event("Storage Transfer", "ERROR", "NAS_HOSTNAME/NAS_USERNAME/NAS_PASSWORD not set", lc, dest_channel="COORDINATOR_LOG")
+                publish_task_status("storage_transfer", "Storage Transfer", "error", lc=lc)
+                return
+
             base_path = Path(LOCAL_PATH)
             if not base_path.exists():
                 report_event("Storage Transfer", "ERROR", f"Local path {LOCAL_PATH} does not exist", lc, dest_channel="COORDINATOR_LOG")
