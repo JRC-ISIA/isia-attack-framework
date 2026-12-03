@@ -35,6 +35,28 @@ In addition to the framework hosts, the setup may use external systems such as:
 - an information engine for additional process or host context
 - a NAS or other persistent storage target for generated data
 
+## Configuration
+
+Several modules require credentials and connection details that must not be committed to version control. These are provided via a `.env` file in the repository root, which is excluded from version control via `.gitignore`.
+
+A template `.env.example` with empty values is included in this repository. Before running any startup script, copy it to `.env` and fill in the values required for your environment:
+
+```
+NAS_HOSTNAME=
+NAS_USERNAME=
+NAS_PASSWORD=
+
+INFLUXDB_URL=
+INFLUXDB_TOKEN=
+INFLUXDB_ORG=
+INFLUXDB_BUCKET=
+```
+
+- `NAS_*`: credentials used by `storage_transfer.py` to transfer generated datasets to persistent storage.
+- `INFLUXDB_*`: connection details for the process historian used by the information engine.
+
+`start-coordinator.sh` and `start-agent.sh` automatically load `.env` before starting their respective modules, so that all required environment variables are available to the modules. If `.env` is missing, the startup scripts print a warning and continue without it. In that case, affected modules/attacks will fail with a missing-credentials error at runtime.
+
 ## Usage
 
 After the startup scripts have been executed on the involved machines, the framework is controlled through `coordinator.py`.

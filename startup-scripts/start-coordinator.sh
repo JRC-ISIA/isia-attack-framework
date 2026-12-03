@@ -9,6 +9,14 @@ if [[ ! -f coordinator.py ]]; then
     exit 1
 fi
 
+if [[ -f .env ]]; then
+    set -a
+    source .env
+    set +a
+else
+    printf 'WARNING: .env not found in directory %s - credentials may be missing\n' "$PWD" >&2
+fi
+
 if [ ! -d ".venv" ]; then
     python3 -m venv .venv
 fi
