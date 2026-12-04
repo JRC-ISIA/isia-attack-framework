@@ -153,7 +153,7 @@ OT_SERVICE_MAP = {
 }
 
 def proto_name(proto_num) -> str:
-    """Converts the numeric IP protocol number to ‘tcp’/'udp' for getservbyport()"""
+    """Converts the numeric IP protocol number to 'tcp'/'udp' for getservbyport()"""
     return {6: "tcp", 17: "udp"}.get(proto_num, "tcp")
 
 def resolve_service(src_port, dest_port, proto: str) -> str:
